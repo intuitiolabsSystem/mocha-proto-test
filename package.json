@@ -1,0 +1,96 @@
+'use client'
+import { useState } from 'react'
+import { Navbar } from '@/components/layout/Navbar'
+import { DemoBanner } from '@/components/layout/DemoBanner'
+import { jobs, members } from '@/lib/seed-data'
+import Link from 'next/link'
+
+const employerJobs = jobs.slice(0, 3).map((job, i) => ({
+  ...job,
+  applicantCount: [12, 8, 5][i],
+  status: 'Active',
+}))
+
+export default function EmployerDashboardPage() {
+  const [listings, setListings] = useState(employerJobs)
+
+  return (
+    <div className="min-h-screen bg-mocha-bg">
+      <Navbar />
+      <div className="max-w-4xl mx-auto px-4 py-6">
+        <div className="flex items-center justify-between mb-6">
+          <div>
+            <h1 className="font-heading text-3xl font-semibold mb-1">TechCorp Atlanta</h1>
+            <p className="text-mocha-textSecondary">Employer Dashboard</p>
+          </div>
+          <Link href="/employer/post-job" className="btn-primary">Post a role</Link>
+        </div>
+
+        {/* Stats */}
+        <div className="grid grid-cols-3 gap-4 mb-6">
+          {[
+            { label: 'Active listings', value: listings.length },
+            { label: 'Total applicants', value: listings.reduce((a, j) => a + j.applicantCount, 0) },
+            { label: 'Member views', value: 284 },
+          ].map(stat => (
+            <div key={stat.label} className="card text-center">
+              <p className="font-heading text-3xl font-bold text-mocha-accent">{stat.value}</p>
+              <p className="text-sm text-mocha-textMuted mt-1">{stat.label}</p>
+            </div>
+          ))}
+        </div>
+
+        {/* Listings */}
+        <div className="space-y-4">
+          {listings.map(job => {
+            const poster = members.find(m => m.id === job.postedById)!
+            return (
+              <div key={job.id} className="card">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className="topic-badge">{job.discipline}</span>
+                      <span className="text-xs text-mocha-success font-medium">● Active</span>
+                    </div>
+                    <h3 className="font-heading font-semibold mb-0.5">{job.title}</h3>
+                    <p className="text-sm text-mocha-textSecondary mb-1">{job.company} · {job.location} · {job.salary}</p>
+                    <div className="flex items-center gap-3 mt-3">
+                      <img src={poster.avatar} alt={poster.name} className="w-6 h-6 rounded-full object-cover" />
+                      <p className="text-xs text-mocha-textMuted">Posted by {poster.name}</p>
+                    </div>
+                  </div>
+                  <div className="text-right flex-shrink-0">
+                    <p className="text-2xl font-heading font-bold text-mocha-accent">{job.applicantCount}</p>
+                    <p className="text-xs text-mocha-textMuted">applicants</p>
+                    <div className="flex gap-2 mt-3">
+                      <button className="text-xs text-mocha-textSecondary hover:text-mocha-accent border border-mocha-border rounded-lg px-2 py-1 transition-colors">Edit</button>
+                      <button className="text-xs text-mocha-textSecondary hover:text-mocha-error border border-mocha-border rounded-lg px-2 py-1 transition-colors">Pause</button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Applicant preview */}
+                <div className="mt-4 pt-4 border-t border-mocha-border">
+                  <p className="text-xs text-mocha-textMuted mb-2">Recent applicants</p>
+                  <div className="flex gap-2">
+                    {members.slice(6, 9).map(m => (
+                      <div key={m.id} className="flex items-center gap-2 bg-mocha-elevated rounded-xl px-3 py-2">
+                        <img src={m.avatar} alt={m.name} className="w-6 h-6 rounded-full object-cover" />
+                        <div>
+                          <p className="text-xs font-medium">{m.name}</p>
+                          <p className="text-[10px] text-mocha-textMuted">Applied through {poster.name.split(' ')[0]}</p>
+                        </div>
+                        <Link href={`/meet/${m.id}`} className="text-[10px] text-mocha-accent ml-2">Say hello →</Link>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      </div>
+      <DemoBanner />
+    </div>
+  )
+}
